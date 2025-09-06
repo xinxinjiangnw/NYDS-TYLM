@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商智能体系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>电商智能体系统</h1>
+        
+        <input type="text" id="urlInput" class="url-input" placeholder="请输入商品链接...">
+        
+        <div class="buttons">
+            <button class="product-analysis" onclick="performAction('product-analysis')">选品分析</button>
+            <button class="shop-operation" onclick="performAction('shop-operation')">店铺运营</button>
+            <button class="image-optimization" onclick="performAction('image-optimization')">图片优化</button>
+            <button class="video-distribution" onclick="performAction('video-distribution')">短视频分发</button>
+            <button class="live-streaming" onclick="performAction('live-streaming')">直播</button>
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <p>处理中...</p>
+        </div>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function performAction(action) {
+            const url = document.getElementById('urlInput').value;
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            
+            if (!url) {
+                alert('请输入商品链接');
+                return;
+            }
+            
+            // 显示加载状态
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch(`/${action}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+                
+                const data = await response.json();
+                
+                // 隐藏加载状态
+                loadingDiv.style.display = 'none';
+                
+                // 显示结果
+                if (data.status === 'success') {
+                    resultDiv.className = 'result success';
+                    if (action === 'image-optimization' && data.image_path) {
+                        resultDiv.innerHTML = `<h3>图片生成成功</h3><img src="${data.image_path}" style="max-width: 100%;">`;
+                    } else if (action === 'video-distribution' && data.video_url) {
+                        resultDiv.innerHTML = `<h3>视频生成成功</h3><a href="${data.video_url}" target="_blank">查看视频</a>`;
+                    } else {
+                        resultDiv.innerHTML = `<h3>处理成功</h3><pre>${JSON.stringify(data.data, null, 2)}</pre>`;
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `<h3>处理失败</h3><p>${data.message}</p>`;
+                }
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                // 隐藏加载状态
+                loadingDiv.style.display = 'none';
+                
+                // 显示错误
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<h3>请求失败</h3><p>${error.message}</p>`;
+                resultDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
